@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<title>Pixie Manager</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#16213a; --line:#22304f; --text:#e6ecf7; --muted:#8a99b8;
+  --green:#25d366; --green-d:#128c4a; --red:#ef4444; --amber:#f59e0b; --blue:#3b82f6; --violet:#a78bfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",Arial,sans-serif;font-size:14px}
+button{font-family:inherit}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;padding:16px 10px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),#0ea5e9);display:grid;place-items:center;font-size:20px}
+.brand b{font-size:17px;display:block}.brand small{color:var(--muted)}
+.nav button{all:unset;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer;margin-bottom:4px}
+.nav button:hover{background:var(--panel2);color:var(--text)}
+.nav button.active{background:#1c2a48;color:#fff;box-shadow:inset -3px 0 0 var(--green)}
+.side-status{margin-top:auto;background:var(--panel2);border-radius:12px;padding:12px;font-size:12px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:#64748b;vertical-align:middle;margin-left:6px}
+.dot.on{background:var(--green);box-shadow:0 0 10px var(--green)}.dot.wait{background:var(--amber)}.dot.off{background:var(--red)}
+main{overflow:auto;padding:22px 26px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.2fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.stat .k{color:var(--muted);font-size:12px}.stat .v{font-size:22px;font-weight:700;margin-top:6px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px}
+.btn:hover{filter:brightness(1.2)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.green{background:var(--green-d);border-color:var(--green-d)}.btn.red{background:#991b1b;border-color:#991b1b}
+.btn.blue{background:#1d4ed8;border-color:#1d4ed8}.btn.sm{padding:5px 10px;font-size:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.qr{display:grid;place-items:center;min-height:300px;text-align:center;color:var(--muted)}
+.qr img{width:280px;height:280px;background:#fff;padding:10px;border-radius:12px}
+.big-status{font-size:20px;font-weight:700}
+input[type=text],input[type=password],textarea,select{background:#0d1629;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;font-family:inherit;font-size:14px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{width:100%;min-height:120px;resize:vertical}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);font-weight:600;font-size:12px;text-align:right;padding:8px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:9px 8px;border-bottom:1px solid #1a2541;vertical-align:middle}
+tr:hover td{background:#131e35}
+.gname{font-weight:600}.gsub{color:var(--muted);font-size:11px;max-width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#1e293b;color:var(--muted)}
+.tag.muted{background:#3b1414;color:#fca5a5}.tag.live{background:#0f3324;color:#86efac}
+.switch{position:relative;width:42px;height:22px;display:inline-block}
+.switch input{display:none}.switch span{position:absolute;inset:0;background:#334155;border-radius:999px;cursor:pointer;transition:.2s}
+.switch span:before{content:"";position:absolute;width:16px;height:16px;top:3px;right:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--green-d)}.switch input:checked+span:before{right:23px}
+.logbox{background:#060b16;border:1px solid var(--line);border-radius:12px;height:calc(100vh - 200px);overflow:auto;padding:10px;font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px;line-height:1.55;direction:rtl}
+.logbox.mini{height:260px}
+.l{white-space:pre-wrap;word-break:break-word}.l .t{color:#56657f;margin-left:8px;direction:ltr;display:inline-block}
+.l.sys{color:#93c5fd}.l.err{color:#fca5a5}
+.toast{position:fixed;bottom:20px;left:20px;background:#1e293b;border:1px solid var(--line);padding:12px 16px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;z-index:99;max-width:420px}
+.toast.show{opacity:1;transform:none}.toast.ok{border-color:var(--green)}.toast.bad{border-color:var(--red)}
+.chat{background:#060b16;border-radius:12px;padding:10px;max-height:420px;overflow:auto}
+.msg{background:#16213a;border-radius:10px;padding:7px 10px;margin:6px 0;max-width:85%}
+.msg.me{background:#0f3d2a;margin-right:auto}
+.msg .s{font-size:11px;color:var(--violet);margin-bottom:2px}.msg.me .s{color:#86efac}
+.msg .x{white-space:pre-wrap;word-break:break-word}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50}
+.modal.show{display:grid}
+.modal .card{width:min(720px,92vw);max-height:86vh;overflow:auto}
+.muted{color:var(--muted)}.ltr{direction:ltr;unicode-bidi:embed}
+.list{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px}
+.list label{display:flex;gap:8px;padding:5px;border-radius:6px;cursor:pointer}.list label:hover{background:var(--panel2)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.sgroup{margin-bottom:16px}
+.field{display:grid;grid-template-columns:260px 1fr auto;gap:12px;align-items:start;padding:10px 0;border-bottom:1px solid #1a2541}
+.field:last-child{border-bottom:0}
+.field .lbl b{display:block}.field .lbl small{color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+.field .lbl code{font-size:10.5px;color:#56657f;direction:ltr;display:inline-block}
+.field textarea.prompt{min-height:200px;font-size:13px;line-height:1.55}
+.field textarea.listv{min-height:70px;direction:ltr;font-family:Consolas,monospace;font-size:12.5px}
+.field input[type=text]{width:100%}
+.mod{color:var(--amber);font-size:11px}
+.savebar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 4px;display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.tag.livet{background:#0f2a44;color:#93c5fd}
+.accbox{background:var(--panel2);border-radius:12px;padding:10px;margin:0 2px 14px}
+.accbox select{width:100%;margin:6px 0}
+.accbox .row{gap:6px}
+.pcard{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.pcard:hover{background:var(--panel2)}.pcard.sel{border-color:var(--green);background:#0f2a22}
+.pcard .pe{font-size:22px;margin-left:10px}
+#pEditor{min-height:420px;font-size:13.5px;line-height:1.6}
+.mini-modal input{width:100%;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">🤖</div><div><b>Pixie Manager</b><small>ניהול בוט וואטסאפ</small></div></div>
+    <div class="accbox">
+      <div class="muted" style="font-size:12px">📱 חשבון וואטסאפ</div>
+      <select id="accSel"></select>
+      <div class="row"><button class="btn sm" id="btnAccAdd" title="הוסף חשבון">➕ חשבון</button><button class="btn sm" id="btnAccRename" title="שנה שם">✏️</button><button class="btn sm" id="btnAccDel" title="הסר חשבון">🗑️</button></div>
+    </div>
+    <div class="nav">
+      <button data-page="dash" class="active">📊 לוח בקרה</button>
+      <button data-page="groups">👥 קבוצות</button>
+      <button data-page="send">✉️ שליחת הודעות</button>
+      <button data-page="chats">💬 היסטוריית שיחות</button>
+      <button data-page="reminders">⏰ תזכורות</button>
+      <button data-page="personas">🎭 דמויות</button>
+      <button data-page="blacklist">🚫 רשימה שחורה</button>
+      <button data-page="logs">📜 יומן חי</button>
+      <button data-page="behavior">🧠 הגדרות הבוט</button>
+      <button data-page="settings">🔑 מפתחות וקבצים</button>
+    </div>
+    <div class="side-status">
+      <div><span id="sideDot" class="dot"></span><b id="sideText">לא פעיל</b></div>
+      <div style="margin-top:6px" id="sidePhone"></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dash">
+      <h1>לוח בקרה</h1><p class="sub">הפעלה, עצירה ומצב החיבור של הבוט</p>
+      <div class="grid g4" style="margin-bottom:14px">
+        <div class="card stat"><div class="k">תהליך</div><div class="v" id="stProc">—</div></div>
+        <div class="card stat"><div class="k">וואטסאפ</div><div class="v" id="stConn">—</div></div>
+        <div class="card stat"><div class="k">זמן פעילות</div><div class="v" id="stUp">—</div></div>
+        <div class="card stat"><div class="k">זיכרון / הפעלות מחדש</div><div class="v" id="stMem">—</div></div>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h3>שליטה</h3>
+          <div class="row" style="margin-bottom:14px">
+            <button class="btn green" id="btnStart">▶️ הפעל בוט</button>
+            <button class="btn red" id="btnStop">⏹️ עצור</button>
+            <button class="btn" id="btnRestart">🔁 הפעל מחדש</button>
+            <button class="btn" onclick="api('open_web')">🌐 פתח בדפדפן</button>
+            <button class="btn" id="btnStartAll" style="display:none">▶️▶️ הפעל את כל החשבונות</button>
+          </div>
+          <div class="row" style="margin-bottom:6px">
+            <label class="switch"><input type="checkbox" id="autoRestart"><span></span></label>
+            <span>הפעלה מחדש אוטומטית אם הבוט קורס</span>
+          </div>
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="autoStart"><span></span></label>
+            <span>הפעל את הבוט אוטומטית כשהתוכנה נפתחת</span>
+          </div>
+          <h3 style="margin-top:18px">יומן אחרון</h3>
+          <div class="logbox mini" id="miniLog"></div>
+        </div>
+        <div class="card">
+          <h3>חיבור לוואטסאפ</h3>
+          <div class="qr" id="qrBox"><div><div class="big-status">הבוט כבוי</div><p>לחץ "הפעל בוט" כדי להתחיל</p></div></div>
+          <div class="grid g4" style="grid-template-columns:1fr 1fr;margin-top:10px">
+            <div class="stat"><div class="k">קבוצות מושתקות</div><div class="v" id="stMuted">—</div></div>
+            <div class="stat"><div class="k">שיחות בזיכרון</div><div class="v" id="stChats">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUPS -->
+    <section class="page" id="page-groups">
+      <h1>קבוצות</h1><p class="sub">החלפת מצב אישיות, השתקה והפעלה, ושליחת הודעות לכל קבוצה</p>
+      <div class="row" style="margin-bottom:12px">
+        <input type="text" id="groupSearch" placeholder="🔍 חיפוש קבוצה..." style="width:280px">
+        <button class="btn" id="btnRefreshGroups">🔄 רענן מוואטסאפ</button>
+        <span class="muted" id="groupsCount"></span>
+      </div>
+      <div class="card" style="padding:0;overflow:auto;max-height:calc(100vh - 170px)">
+        <table>
+          <thead><tr><th>קבוצה</th><th>חברים</th><th>מצב</th><th>פעיל / מושתק</th><th>הודעות</th><th></th></tr></thead>
+          <tbody id="groupsBody"><tr><td colspan="6" class="empty">הבוט צריך לפעול ולהיות מחובר כדי לטעון קבוצות</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEND -->
+    <section class="page" id="page-send">
+      <h1>שליחת הודעות</h1><p class="sub">שליחה בשם הבוט לקבוצה, לאיש קשר או לכמה קבוצות בבת אחת</p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>הודעה בודדת</h3>
+          <label class="muted">יעד: בחר מהרשימה או הקלד מספר טלפון (05X... / 972...)</label>
+          <div class="row" style="margin:8px 0 12px">
+            <select id="sendTarget" style="flex:1;min-width:240px"></select>
+            <input type="text" id="sendPhone" placeholder="או מספר טלפון" class="ltr" style="width:170px">
+          </div>
+          <textarea id="sendText" placeholder="כתוב כאן את ההודעה..."></textarea>
+          <div class="row" style="margin-top:10px;justify-content:space-between">
+            <label class="row"><input type="checkbox" id="sendImg"> צרף תמונה אקראית (random_images)</label>
+            <button class="btn green" id="btnSend">📤 שלח</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📢 הודעת תפוצה לכמה קבוצות</h3>
+          <div class="row" style="margin-bottom:8px">
+            <button class="btn sm" id="bcAll">סמן הכל</button><button class="btn sm" id="bcNone">נקה</button>
+            <button class="btn sm" id="bcUnmuted">רק לא מושתקות</button>
+          </div>
+          <div class="list" id="bcList"><div class="empty">אין קבוצות טעונות</div></div>
+          <textarea id="bcText" placeholder="טקסט התפוצה..." style="margin-top:10px;min-height:90px"></textarea>
+          <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn blue" id="btnBroadcast">📢 שלח לכל המסומנות</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHATS -->
+    <section class="page" id="page-chats">
+      <h1>היסטוריית שיחות</h1><p class="sub">מה נאמר לאחרונה בכל שיחה, כפי שהבוט זוכר</p>
+      <div class="grid" style="grid-template-columns:300px 1fr">
+        <div class="card" style="padding:8px">
+          <input type="text" id="chatSearch" placeholder="🔍 חיפוש..." style="width:100%;margin-bottom:8px">
+          <div class="list" id="chatList" style="max-height:calc(100vh - 230px);border:0"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 id="chatTitle" style="margin:0">בחר שיחה</h3>
+            <button class="btn sm" id="btnChatRefresh">🔄</button></div>
+          <div class="chat" id="chatView" style="max-height:calc(100vh - 330px)"></div>
+          <div class="row" style="margin-top:10px">
+            <input type="text" id="chatReply" placeholder="השב בשם הבוט..." style="flex:1">
+            <button class="btn green" id="btnChatSend">שלח</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PERSONAS -->
+    <section class="page" id="page-personas">
+      <h1>דמויות</h1><p class="sub">כל דמות היא קובץ טקסט בתיקייה <b>personas</b>. כותבים מי הדמות ואיך היא מתנהגת, ופיקסי הופך אותה למצב שאפשר לבחור לכל קבוצה ("@פיקסי /מצב ביבי"). נטען מיד, בלי הפעלה מחדש.</p>
+      <div class="grid" style="grid-template-columns:300px 1fr">
+        <div class="card" style="padding:8px">
+          <div class="row" style="margin-bottom:8px"><button class="btn green sm" id="btnPNew">➕ דמות חדשה</button><button class="btn sm" onclick="api('open_path','personas')">📂 פתח תיקייה</button></div>
+          <div id="pList"><div class="empty">טוען...</div></div>
+        </div>
+        <div class="card">
+          <div class="row" style="margin-bottom:10px">
+            <label class="muted">שם הדמות (= שם הקובץ ושם המצב)</label>
+            <input type="text" id="pName" placeholder="למשל: ביבי" style="flex:1">
+          </div>
+          <textarea id="pEditor" dir="auto" placeholder="# אימוג'י: 🇮🇱
+# תיאור: חיקוי פרודי
+# כינויים: נתניהו, ראש הממשלה
+# נקי: כן
+
+אתה ... (כתוב כאן מי הדמות, איך היא מדברת, ביטויים אופייניים, מה היא אוהבת וכו')"></textarea>
+          <div class="row" style="justify-content:space-between;margin-top:10px">
+            <span class="muted">שורות שמתחילות ב-# בראש הקובץ: אימוג׳י, תיאור, כינויים, נקי (כן = בלי קללות)</span>
+            <div class="row"><button class="btn red" id="btnPDel">🗑️ מחק</button><button class="btn green" id="btnPSave">💾 שמור דמות</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLACKLIST -->
+    <section class="page" id="page-blacklist">
+      <h1>רשימה שחורה</h1>
+      <p class="sub">שתי אפשרויות: <b>🚫 התעלמות מלאה</b> - פיקסי לא מגיב לאדם בכלל. <b>🔕 רק כשמתייגים</b> - פיקסי לא מתייג אותו ועונה לו רק כשהוא מתייג את פיקסי (@).<br>
+      בקבוצה כל אחד יכול להגיד "פיקסי אל תתייג אותי" או "פיקסי תתעלם ממני" (וכדי לחזור: "פיקסי אפשר לתייג אותי"). מנהלים יכולים גם: "פיקסי אל תתייג את @מישהו" / "פיקסי תתעלם מ@מישהו".</p>
+      <div class="grid g2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">ברשימה עכשיו</h3><button class="btn sm" id="btnBlRefresh">🔄</button></div>
+          <div id="blList"><div class="empty">טוען...</div></div>
+        </div>
+        <div class="card">
+          <h3>➕ הוספה ידנית</h3>
+          <label class="muted">מספר טלפון</label>
+          <input type="text" id="blPhone" class="ltr" placeholder="050-1234567" style="width:100%;margin:6px 0 12px">
+          <label class="muted">שם (לתצוגה)</label>
+          <input type="text" id="blName" placeholder="שם" style="width:100%;margin:6px 0 12px">
+          <label class="muted">מצב</label>
+          <select id="blMode" style="width:100%;margin:6px 0 12px"><option value="tag_only">🔕 רק כשמתייגים</option><option value="ignore">🚫 התעלמות מלאה</option></select>
+          <div class="row" style="justify-content:flex-end"><button class="btn green" id="btnBlAdd">הוסף</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REMINDERS -->
+    <section class="page" id="page-reminders">
+      <h1>תזכורות</h1><p class="sub">תזכורות שנקבעו בקבוצות ("!תזכורת ...") או מכאן. הבוט שולח אותן בזמן.</p>
+      <div class="grid g2">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">⏰ תזכורות פתוחות</h3><button class="btn sm" id="btnRemRefresh">🔄</button></div>
+          <div id="remList"><div class="empty">טוען...</div></div>
+        </div>
+        <div class="card">
+          <h3>➕ תזכורת חדשה</h3>
+          <label class="muted">לאן לשלוח</label>
+          <select id="remTarget" style="width:100%;margin:6px 0 12px"></select>
+          <label class="muted">מתי</label>
+          <input type="datetime-local" id="remWhen" style="width:100%;margin:6px 0 12px;background:#0d1629;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 11px;color-scheme:dark">
+          <label class="muted">מה לכתוב</label>
+          <textarea id="remText" placeholder="למשל: מחר יש מבחן, לא לשכוח!" style="margin-top:6px;min-height:90px"></textarea>
+          <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn green" id="btnRemAdd">⏰ קבע תזכורת</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="page" id="page-logs">
+      <h1>יומן חי</h1>
+      <div class="row" style="margin:10px 0">
+        <input type="text" id="logFilter" placeholder="🔍 סינון..." style="width:260px">
+        <label class="row"><input type="checkbox" id="logErrOnly"> רק שגיאות</label>
+        <label class="row"><input type="checkbox" id="logAuto" checked> גלילה אוטומטית</label>
+        <button class="btn sm" id="btnClearLog">🧹 נקה</button>
+        <button class="btn sm" id="btnCopyLog">📋 העתק</button>
+      </div>
+      <div class="logbox" id="logBox"></div>
+    </section>
+
+    <!-- BEHAVIOR SETTINGS -->
+    <section class="page" id="page-behavior">
+      <h1>הגדרות הבוט</h1><p class="sub">כאן משנים איך הבוט מתנהג: אישיות, מודלים, זמנים, הרשאות ועוד. הגדרות עם תג <span class="tag livet">מיידי</span> נכנסות לתוקף מיד, השאר אחרי הפעלה מחדש.</p>
+      <div class="row" style="margin-bottom:12px">
+        <input type="text" id="setSearch" placeholder="🔍 חיפוש הגדרה..." style="width:280px">
+        <label class="row"><input type="checkbox" id="setModOnly"> רק מה ששיניתי</label>
+      </div>
+      <div id="setBox"><div class="empty">טוען...</div></div>
+      <div class="savebar">
+        <span class="muted" id="setDirty"></span>
+        <button class="btn" id="btnSetReload">↩️ בטל שינויים</button>
+        <button class="btn green" id="btnSetSave">💾 שמור</button>
+        <button class="btn blue" id="btnSetSaveRestart">💾 שמור והפעל מחדש</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="page-settings">
+      <h1>הגדרות</h1><p class="sub">מפתחות API, תיקיית הבוט וקבצי נתונים</p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>🔑 מפתחות API</h3>
+          <p class="muted" style="margin-top:0">שינויים נכנסים לתוקף אחרי הפעלה מחדש של הבוט. שדה ריק ושמירה מוחקים את המפתח.</p>
+          <div id="keysBox"></div>
+        </div>
+        <div class="card">
+          <h3>📁 תיקיית הבוט</h3>
+          <div class="ltr muted" id="botDir" style="word-break:break-all;margin-bottom:10px"></div>
+          <div class="row"><button class="btn" onclick="api('open_path','')">פתח תיקייה</button><button class="btn" id="btnChooseDir">שנה תיקייה...</button></div>
+          <h3 style="margin-top:20px">🗂️ קבצי נתונים</h3>
+          <div class="row">
+            <button class="btn sm" onclick="api('open_path','group_modes.json')">group_modes.json</button>
+            <button class="btn sm" onclick="api('open_path','muted_groups.json')">muted_groups.json</button>
+            <button class="btn sm" onclick="api('open_path','persistent_memory.json')">persistent_memory.json</button>
+            <button class="btn sm" onclick="api('open_path','members_directory.json')">members_directory.json</button>
+            <button class="btn sm" onclick="api('open_path','index.js')">index.js</button>
+          </div>
+          <h3 style="margin-top:20px">ℹ️ הערה</h3>
+          <p class="muted" style="margin:0">סגירת חלון התוכנה עוצרת גם את הבוט. אל תריץ במקביל את start_bot.bat, כי שניהם משתמשים בפורט 3000.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="histModal"><div class="card">
+  <div class="row" style="justify-content:space-between"><h3 id="histTitle" style="margin:0"></h3><button class="btn sm" onclick="closeModal()">✖</button></div>
+  <div class="chat" id="histView" style="margin-top:10px"></div>
+  <div class="row" style="margin-top:10px"><input type="text" id="histReply" placeholder="שלח הודעה לקבוצה..." style="flex:1"><button class="btn green" id="btnHistSend">שלח</button></div>
+</div></div>
+<div class="modal mini-modal" id="askModal"><div class="card" style="width:min(420px,92vw)">
+  <h3 id="askTitle" style="margin:0"></h3>
+  <input type="text" id="askInput">
+  <div class="row" style="justify-content:flex-end"><button class="btn" id="askCancel">ביטול</button><button class="btn green" id="askOk">אישור</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// מזהים (מספרים@g.us) מוצגים משמאל לימין גם בתוך ממשק עברי
+const nm = s => /^[\d\-]+@/.test(String(s)) ? '⁦'+esc(s)+'⁩' : esc(s);
+let MODES = [], GROUPS = [], CHATS = [], ST = {}, BS = {}, logSeq = 0, allLogs = [], currentChat = null, histJid = null;
+
+function api(name, ...args){ return window.pywebview.api[name](...args); }
+function bot(method, path, body){ return api('call', method, path, body || null); }
+function toast(msg, ok=true){ const t=$('#toast'); t.textContent=msg; t.className='toast show '+(ok?'ok':'bad'); clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3200); }
+function fmtUp(s){ if(!s && s!==0) return '—'; const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); return (d?d+' ימים ':'')+(h?h+' שע׳ ':'')+m+' דק׳'; }
+
+// ---------- navigation ----------
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $('#page-'+b.dataset.page).classList.add('active');
+  const p=b.dataset.page;
+  if(p==='groups'||p==='send') loadGroups();
+  if(p==='send'||p==='chats') loadChats();
+  if(p==='settings') loadSettings();
+  if(p==='behavior') loadBehavior();
+  if(p==='reminders') loadReminders();
+  if(p==='personas') loadPersonas();
+  if(p==='blacklist') loadBlacklist();
+  if(p==='logs') renderLogs(true);
+});
+
+// ---------- status polling ----------
+const CONN = {connected:['מחובר ✅','on'], waiting_for_scan:['ממתין לסריקה','wait'], initializing:['מתחבר...','wait'], closed:['מנותק','off']};
+async function pollStatus(){
+  try{
+    ST = await api('get_state');
+    BS = await bot("GET","/api/status");
+  }catch(e){ return; }
+  const online = BS && BS.ok;
+  $('#stProc').textContent = ST.running ? 'פועל' : (online ? 'פועל (חיצוני)' : 'כבוי');
+  $('#stProc').style.color = ST.running||online ? 'var(--green)' : 'var(--red)';
+  const c = online ? (CONN[BS.status]||[BS.status,'wait']) : ['לא זמין','off'];
+  $('#stConn').textContent = c[0];
+  $('#stUp').textContent = online ? fmtUp(BS.uptimeSec) : '—';
+  $('#stMem').textContent = (online ? BS.memoryMb+'MB' : '—') + ' / ' + ST.restarts;
+  $('#stMuted').textContent = online ? BS.mutedCount : '—';
+  $('#stChats').textContent = online ? BS.chatsCount : '—';
+  $('#sideDot').className = 'dot '+(online?c[1]:(ST.running?'wait':'off'));
+  $('#sideText').textContent = online ? c[0] : (ST.running ? 'עולה...' : 'כבוי');
+  $('#sidePhone').textContent = (ST.multi ? '['+ST.account+'] ' : '') + (online && BS.phone ? '📱 '+BS.phone : '');
+  $('#btnStart').disabled = ST.running || online;
+  $('#btnStop').disabled = !ST.running;
+  $('#btnRestart').disabled = !ST.running;
+  $('#autoRestart').checked = ST.autoRestart;
+  $('#autoStart').checked = ST.autoStart;
+  const q = $('#qrBox');
+  if(online && BS.status==='connected') q.innerHTML = `<div><div style="font-size:64px">✅</div><div class="big-status">וואטסאפ מחובר ופעיל</div><p class="ltr">${esc(BS.phone||'')}</p></div>`;
+  else if(online && BS.qr) q.innerHTML = `<div><img src="${BS.qr}"><p>וואטסאפ ← מכשירים מקושרים ← קישור מכשיר, וסרוק את הקוד</p></div>`;
+  else if(ST.running || online) q.innerHTML = `<div><div style="font-size:48px">⏳</div><div class="big-status">מתחבר לוואטסאפ...</div></div>`;
+  else q.innerHTML = `<div><div style="font-size:48px">💤</div><div class="big-status">הבוט כבוי</div><p>לחץ "הפעל בוט" כדי להתחיל</p></div>`;
+}
+
+$('#btnStart').onclick = async()=>{ const r=await api('start_bot'); toast(r.ok?'הבוט מופעל...':'לא הצלחתי להפעיל, בדוק ביומן', r.ok); pollStatus(); };
+$('#btnStop').onclick = async()=>{ $('#btnStop').disabled=true; await api('stop_bot'); toast('הבוט נעצר'); pollStatus(); };
+$('#btnRestart').onclick = async()=>{ await api('restart_bot'); toast('מפעיל מחדש...'); };
+$('#autoRestart').onchange = e => api('set_auto_restart', e.target.checked);
+$('#autoStart').onchange = e => api('set_auto_start', e.target.checked);
+
+// ---------- logs ----------
+function logHtml(l){ return `<div class="l ${l.kind}"><span class="t">${l.t}</span>${esc(l.text)}</div>`; }
+async function pollLogs(){
+  let fresh; try{ fresh = await api('get_logs', logSeq); }catch(e){ return; }
+  if(!fresh.length) return;
+  logSeq = fresh[fresh.length-1].id;
+  allLogs.push(...fresh); if(allLogs.length>5000) allLogs = allLogs.slice(-5000);
+  const mini=$('#miniLog'); mini.innerHTML = allLogs.slice(-60).map(logHtml).join(''); mini.scrollTop = mini.scrollHeight;
+  if($('#page-logs').classList.contains('active')) renderLogs();
+}
+function renderLogs(){
+  const f=$('#logFilter').value.trim().toLowerCase(), eo=$('#logErrOnly').checked;
+  const list = allLogs.filter(l => (!eo || l.kind==='err') && (!f || l.text.toLowerCase().includes(f)));
+  const box=$('#logBox'); box.innerHTML = list.slice(-1500).map(logHtml).join('');
+  if($('#logAuto').checked) box.scrollTop = box.scrollHeight;
+}
+$('#logFilter').oninput = renderLogs; $('#logErrOnly').onchange = renderLogs;
+$('#btnClearLog').onclick = async()=>{ await api('clear_logs'); allLogs=[]; renderLogs(); $('#miniLog').innerHTML=''; };
+$('#btnCopyLog').onclick = ()=>{ navigator.clipboard.writeText(allLogs.map(l=>l.t+' '+l.text).join('\n')).then(()=>toast('היומן הועתק')); };
+
+// ---------- groups ----------
+async function loadGroups(refresh=false){
+  if(!MODES.length){ const m = await bot('GET','/api/modes'); if(m.ok) MODES = m.modes; }
+  const r = await bot('GET','/api/groups'+(refresh?'?refresh=1':''));
+  if(!r.ok){ $('#groupsBody').innerHTML = `<tr><td colspan="6" class="empty">${r.offline?'הבוט לא פועל. הפעל אותו מלוח הבקרה':esc(r.error)}</td></tr>`; return; }
+  GROUPS = r.groups; renderGroups(); renderBroadcastList(); fillTargets();
+}
+function renderGroups(){
+  const f=$('#groupSearch').value.trim().toLowerCase();
+  const list = GROUPS.filter(g => !f || g.name.toLowerCase().includes(f) || g.jid.includes(f));
+  $('#groupsCount').textContent = `${list.length} קבוצות`;
+  if(!list.length){ $('#groupsBody').innerHTML = '<tr><td colspan="6" class="empty">לא נמצאו קבוצות</td></tr>'; return; }
+  $('#groupsBody').innerHTML = list.map(g => `
+    <tr>
+      <td><div class="gname">${nm(g.name)} ${g.active?'':'<span class="tag">לא חבר</span>'}</div><div class="gsub" dir="auto">${g.lastMessage?esc(g.lastMessage):nm(g.jid)}</div></td>
+      <td>${g.members ?? '—'}</td>
+      <td><select data-mode="${esc(g.jid)}">${MODES.map(m=>`<option value="${m.key}" ${m.key===g.mode?'selected':''}>${m.emoji} ${m.name}</option>`).join('')}</select></td>
+      <td><label class="switch" title="${g.muted?'הושתק ע״י '+esc(g.muted.by):''}"><input type="checkbox" data-mute="${esc(g.jid)}" ${g.muted?'':'checked'}><span></span></label>
+          ${g.muted?'<span class="tag muted">מושתק</span>':'<span class="tag live">פעיל</span>'}</td>
+      <td>${g.messages}</td>
+      <td><button class="btn sm" data-hist="${esc(g.jid)}">💬 צ׳אט</button></td>
+    </tr>`).join('');
+}
+$('#groupSearch').oninput = renderGroups;
+$('#btnRefreshGroups').onclick = ()=>{ loadGroups(true); toast('מרענן רשימת קבוצות...'); };
+$('#groupsBody').addEventListener('change', async e => {
+  const t=e.target;
+  if(t.dataset.mode){ const r=await bot('POST','/api/groups/mode',{jid:t.dataset.mode,mode:t.value}); toast(r.ok?'המצב עודכן':'שגיאה: '+r.error, r.ok); const g=GROUPS.find(x=>x.jid===t.dataset.mode); if(g&&r.ok) g.mode=t.value; }
+  if(t.dataset.mute){ const muted=!t.checked; const r=await bot('POST','/api/groups/mute',{jid:t.dataset.mute,muted}); toast(r.ok?(muted?'הקבוצה הושתקה 🤐':'הקבוצה הופעלה 🔊'):'שגיאה: '+r.error, r.ok); loadGroups(); }
+});
+$('#groupsBody').addEventListener('click', e => { const j=e.target.dataset.hist; if(j) openHist(j); });
+
+async function openHist(jid){
+  histJid=jid; const g=GROUPS.find(x=>x.jid===jid);
+  $('#histTitle').textContent = g?g.name:jid; $('#histModal').classList.add('show');
+  const r = await bot('GET','/api/history?limit=80&jid='+encodeURIComponent(jid));
+  renderChat($('#histView'), r.ok?r.messages:[]);
+}
+function closeModal(){ $('#histModal').classList.remove('show'); }
+$('#histModal').onclick = e => { if(e.target.id==='histModal') closeModal(); };
+$('#btnHistSend').onclick = async()=>{ const t=$('#histReply').value.trim(); if(!t) return; const r=await bot('POST','/api/send',{jid:histJid,text:t}); toast(r.ok?'נשלח ✅':'שגיאה: '+r.error, r.ok); if(r.ok){ $('#histReply').value=''; openHist(histJid);} };
+$('#histReply').onkeydown = e => { if(e.key==='Enter') $('#btnHistSend').click(); };
+
+function renderChat(el, msgs){
+  if(!msgs.length){ el.innerHTML='<div class="empty">אין הודעות שמורות</div>'; return; }
+  el.innerHTML = msgs.map(m => `<div class="msg ${m.sender==='אני (הבוט)'?'me':''}"><div class="s">${esc(m.sender)} · ${esc(m.time||'')}</div><div class="x">${esc(m.text)}</div></div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---------- send ----------
+async function loadChats(){
+  const r = await bot('GET','/api/chats'); if(!r.ok) return;
+  CHATS = r.chats; fillTargets(); renderChatList();
+}
+function fillTargets(){
+  const sel=$('#sendTarget'), cur=sel.value;
+  const groups = GROUPS.length ? GROUPS.filter(g=>g.active).map(g=>({jid:g.jid,name:g.name})) : CHATS.filter(c=>c.isGroup);
+  const privates = CHATS.filter(c=>!c.isGroup);
+  sel.innerHTML = '<option value="">— בחר יעד —</option>' +
+    `<optgroup label="קבוצות">${groups.map(g=>`<option value="${esc(g.jid)}">${nm(g.name)}</option>`).join('')}</optgroup>` +
+    `<optgroup label="פרטי">${privates.map(c=>`<option value="${esc(c.jid)}">${nm(c.name)}</option>`).join('')}</optgroup>`;
+  sel.value = cur;
+}
+$('#btnSend').onclick = async()=>{
+  const jid = $('#sendPhone').value.trim() || $('#sendTarget').value; const text=$('#sendText').value.trim();
+  if(!jid||!text) return toast('בחר יעד וכתוב הודעה', false);
+  $('#btnSend').disabled=true;
+  const r = await bot('POST','/api/send',{jid,text,withRandomImage:$('#sendImg').checked});
+  $('#btnSend').disabled=false;
+  toast(r.ok?'ההודעה נשלחה ✅':'שגיאה: '+r.error, r.ok); if(r.ok) $('#sendText').value='';
+};
+function renderBroadcastList(){
+  const act = GROUPS.filter(g=>g.active);
+  $('#bcList').innerHTML = act.length ? act.map(g=>`<label><input type="checkbox" value="${esc(g.jid)}" data-muted="${g.muted?1:0}"> ${nm(g.name)} ${g.muted?'<span class="tag muted">מושתק</span>':''}</label>`).join('') : '<div class="empty">אין קבוצות טעונות</div>';
+}
+const bcBoxes = () => [...document.querySelectorAll('#bcList input')];
+$('#bcAll').onclick = ()=>bcBoxes().forEach(b=>b.checked=true);
+$('#bcNone').onclick = ()=>bcBoxes().forEach(b=>b.checked=false);
+$('#bcUnmuted').onclick = ()=>bcBoxes().forEach(b=>b.checked=b.dataset.muted==='0');
+$('#btnBroadcast').onclick = async()=>{
+  const jids = bcBoxes().filter(b=>b.checked).map(b=>b.value); const text=$('#bcText').value.trim();
+  if(!jids.length||!text) return toast('סמן קבוצות וכתוב טקסט', false);
+  if(!confirm(`לשלוח את ההודעה ל-${jids.length} קבוצות?`)) return;
+  $('#btnBroadcast').disabled=true; toast('שולח... (בערך 1.5 שניות לכל קבוצה)');
+  const r = await bot('POST','/api/broadcast',{jids,text}, );
+  $('#btnBroadcast').disabled=false;
+  toast(r.ok?`נשלח ל-${r.sent} קבוצות ✅`:'שגיאה: '+r.error, r.ok);
+};
+
+// ---------- chats page ----------
+function renderChatList(){
+  const f=$('#chatSearch').value.trim().toLowerCase();
+  const list = CHATS.filter(c=>!f||c.name.toLowerCase().includes(f)).sort((a,b)=>b.messages-a.messages);
+  $('#chatList').innerHTML = list.map(c=>`<label data-jid="${esc(c.jid)}" style="justify-content:space-between"><span>${c.isGroup?'👥':'👤'} ${nm(c.name)}</span><span class="muted">${c.messages}</span></label>`).join('') || '<div class="empty">אין שיחות</div>';
+}
+$('#chatSearch').oninput = renderChatList;
+$('#chatList').onclick = e => { const l=e.target.closest('[data-jid]'); if(l){ currentChat=l.dataset.jid; showChat(); } };
+async function showChat(){
+  if(!currentChat) return; const c=CHATS.find(x=>x.jid===currentChat);
+  $('#chatTitle').textContent = c?c.name:currentChat;
+  const r = await bot('GET','/api/history?limit=150&jid='+encodeURIComponent(currentChat));
+  renderChat($('#chatView'), r.ok?r.messages:[]);
+}
+$('#btnChatRefresh').onclick = showChat;
+$('#btnChatSend').onclick = async()=>{ const t=$('#chatReply').value.trim(); if(!t||!currentChat) return; const r=await bot('POST','/api/send',{jid:currentChat,text:t}); toast(r.ok?'נשלח ✅':'שגיאה: '+r.error, r.ok); if(r.ok){ $('#chatReply').value=''; showChat(); } };
+$('#chatReply').onkeydown = e => { if(e.key==='Enter') $('#btnChatSend').click(); };
+
+// ---------- settings ----------
+async function loadSettings(){
+  const keys = await api('get_keys');
+  $('#keysBox').innerHTML = keys.map(k=>`
+    <div style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between"><b>${esc(k.label)}</b><span class="tag ${k.set?'live':''}">${k.set?'מוגדר '+esc(k.masked):'לא מוגדר'}</span></div>
+      <div class="row" style="margin-top:6px"><input type="password" class="ltr" data-key="${k.file}" placeholder="${k.file}" style="flex:1"><button class="btn sm" data-save="${k.file}">שמור</button></div>
+    </div>`).join('');
+  $('#botDir').textContent = (ST.botDir || '') + (ST.multi ? '\nנתוני החשבון הנוכחי: ' + (ST.dataDir||'') : '');
+}
+$('#keysBox').onclick = async e => {
+  const f=e.target.dataset.save; if(!f) return;
+  const v=document.querySelector(`[data-key="${f}"]`).value;
+  if(!v && !confirm('השדה ריק, למחוק את המפתח?')) return;
+  const r=await api('set_key', f, v); toast(r.ok?'נשמר. הפעל מחדש את הבוט כדי שייכנס לתוקף':'שגיאה: '+r.error, r.ok); loadSettings();
+};
+$('#btnChooseDir').onclick = async()=>{ const r=await api('choose_bot_dir'); if(r.ok){ toast('התיקייה עודכנה'); await pollStatus(); loadSettings(); } else if(r.error) toast(r.error,false); };
+
+// ---------- behaviour settings ----------
+let SCHEMA=[], SVALS={}, SDRAFT={};
+const same = (a,b) => JSON.stringify(a)===JSON.stringify(b);
+const curVal = f => (f.key in SDRAFT) ? SDRAFT[f.key] : ((f.key in SVALS) ? SVALS[f.key] : f.default);
+async function loadBehavior(){
+  const r = await api('get_bot_settings');
+  if(!r.ok){ $('#setBox').innerHTML = `<div class="card empty">${esc(r.error)}</div>`; return; }
+  SCHEMA=r.schema; SVALS=r.values||{}; SDRAFT={}; renderBehavior();
+}
+function fieldInput(f){
+  const v=curVal(f), k=esc(f.key);
+  if(f.type==='boolean') return `<label class="switch"><input type="checkbox" data-sk="${k}" ${v?'checked':''}><span></span></label>`;
+  if(f.type==='number') return `<div class="row"><input type="text" class="ltr" data-sk="${k}" value="${esc(v)}" style="width:120px">${f.unit?`<span class="muted">${esc(f.unit)}</span>`:''}</div>`;
+  if(f.type==='list') return `<textarea class="listv" data-sk="${k}" placeholder="ערך אחד בכל שורה">${esc((v||[]).join('\n'))}</textarea>`;
+  if(f.type==='prompt') return `<textarea class="prompt" dir="auto" data-sk="${k}">${esc(v)}</textarea>`;
+  return `<input type="text" dir="auto" data-sk="${k}" value="${esc(v)}">`;
+}
+function renderBehavior(){
+  const q=$('#setSearch').value.trim().toLowerCase(), mo=$('#setModOnly').checked;
+  const groups={};
+  SCHEMA.forEach(f=>{
+    const modified = !same(curVal(f), f.default);
+    if(mo && !modified) return;
+    if(q && !(f.label||'').toLowerCase().includes(q) && !f.key.toLowerCase().includes(q) && !(f.help||'').toLowerCase().includes(q)) return;
+    (groups[f.group||'אחר'] ||= []).push(f);
+  });
+  const names=Object.keys(groups);
+  $('#setBox').innerHTML = names.length ? names.map(g=>`<div class="card sgroup"><h3>${esc(g)}</h3>${groups[g].map(f=>`
+    <div class="field">
+      <div class="lbl"><b>${esc(f.label||f.key)} ${f.live?'<span class="tag livet">מיידי</span>':''}</b>${f.help?`<small>${esc(f.help)}</small>`:''}<code>${esc(f.key)}</code>
+        ${!same(curVal(f),f.default)?'<div class="mod">● שונה מברירת המחדל</div>':''}</div>
+      <div>${fieldInput(f)}</div>
+      <div><button class="btn sm" data-reset="${esc(f.key)}" title="החזר לברירת מחדל">↺</button></div>
+    </div>`).join('')}</div>`).join('') : '<div class="card empty">לא נמצאו הגדרות</div>';
+  updateDirty();
+}
+function readField(el){
+  const f=SCHEMA.find(x=>x.key===el.dataset.sk); if(!f) return;
+  let v;
+  if(f.type==='boolean') v=el.checked;
+  else if(f.type==='number'){ v=Number(el.value); if(el.value.trim()===''||isNaN(v)){ el.style.borderColor='var(--red)'; return; } el.style.borderColor=''; }
+  else if(f.type==='list') v=el.value.split('\n').map(x=>x.trim()).filter(Boolean);
+  else v=el.value;
+  SDRAFT[f.key]=v; updateDirty();
+}
+function updateDirty(){
+  const n=Object.keys(SDRAFT).filter(k=>{ const f=SCHEMA.find(x=>x.key===k); const saved=(k in SVALS)?SVALS[k]:f.default; return !same(SDRAFT[k],saved); }).length;
+  $('#setDirty').textContent = n ? `${n} שינויים שלא נשמרו` : '';
+}
+$('#setBox').addEventListener('input', e=>{ if(e.target.dataset.sk) readField(e.target); });
+$('#setBox').addEventListener('change', e=>{ if(e.target.dataset.sk) readField(e.target); });
+$('#setBox').addEventListener('click', e=>{ const k=e.target.dataset.reset; if(!k) return; const f=SCHEMA.find(x=>x.key===k); SDRAFT[k]=f.default; renderBehavior(); });
+$('#setSearch').oninput=renderBehavior; $('#setModOnly').onchange=renderBehavior;
+$('#btnSetReload').onclick=()=>{ SDRAFT={}; renderBehavior(); toast('השינויים בוטלו'); };
+async function saveBehavior(restart){
+  const all={}; SCHEMA.forEach(f=>all[f.key]=curVal(f));
+  const r=await api('save_bot_settings', all);
+  if(!r.ok) return toast('שגיאה: '+r.error,false);
+  SVALS={}; SCHEMA.forEach(f=>{ if(!same(all[f.key],f.default)) SVALS[f.key]=all[f.key]; }); SDRAFT={}; renderBehavior();
+  if(restart && ST.running){ await api('restart_bot'); toast('נשמר, הבוט מופעל מחדש 🔁'); }
+  else if(r.needsRestart) toast('נשמר. חלק מהשינויים ייכנסו לתוקף רק אחרי הפעלה מחדש');
+  else toast(r.changed.length?'נשמר ✅':'אין שינויים');
+}
+$('#btnSetSave').onclick=()=>saveBehavior(false);
+$('#btnSetSaveRestart').onclick=()=>saveBehavior(true);
+
+
+// ---------- reminders ----------
+async function loadReminders(){
+  if(!CHATS.length) await loadChats();
+  const sel=$('#remTarget'); sel.innerHTML=$('#sendTarget').innerHTML;
+  if(!$('#remWhen').value){ const d=new Date(Date.now()+3600e3); d.setSeconds(0,0); $('#remWhen').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16); }
+  const r=await bot('GET','/api/reminders');
+  if(!r.ok){ $('#remList').innerHTML=`<div class="empty">${r.offline?'הבוט לא פועל':esc(r.error)}</div>`; return; }
+  $('#remList').innerHTML = r.reminders.length ? `<table><thead><tr><th>מתי</th><th>איפה</th><th>מה</th><th></th></tr></thead><tbody>${r.reminders.map(x=>`
+    <tr><td>${esc(x.when)}</td><td>${nm(x.chatName)}</td><td dir="auto">${esc(x.text)}${x.byName?`<div class="gsub">${esc(x.byName)}</div>`:''}</td>
+    <td><button class="btn sm red" data-remdel="${esc(x.id)}">🗑️</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">אין תזכורות פתוחות</div>';
+}
+$('#btnRemRefresh').onclick=loadReminders;
+$('#remList').onclick=async e=>{ const id=e.target.dataset.remdel; if(!id) return; const r=await bot('POST','/api/reminders/delete',{id}); toast(r.ok?'התזכורת נמחקה':'שגיאה',r.ok); loadReminders(); };
+$('#btnRemAdd').onclick=async()=>{
+  const jid=$('#remTarget').value, text=$('#remText').value.trim(), at=new Date($('#remWhen').value).getTime();
+  if(!jid||!text||!at) return toast('בחר יעד, זמן וטקסט',false);
+  const r=await bot('POST','/api/reminders/add',{jid,text,at});
+  toast(r.ok?'התזכורת נקבעה ⏰':'שגיאה: '+r.error, r.ok); if(r.ok){ $('#remText').value=''; loadReminders(); }
+};
+
+
+// ---------- small input dialog ----------
+function ask(title, value=''){
+  return new Promise(res=>{
+    $('#askTitle').textContent=title; $('#askInput').value=value; $('#askModal').classList.add('show'); setTimeout(()=>$('#askInput').focus(),50);
+    const done=v=>{ $('#askModal').classList.remove('show'); $('#askOk').onclick=$('#askCancel').onclick=$('#askInput').onkeydown=null; res(v); };
+    $('#askOk').onclick=()=>done($('#askInput').value.trim());
+    $('#askCancel').onclick=()=>done(null);
+    $('#askInput').onkeydown=e=>{ if(e.key==='Enter') done($('#askInput').value.trim()); if(e.key==='Escape') done(null); };
+  });
+}
+
+// ---------- accounts ----------
+let ACCS=[];
+async function loadAccounts(){
+  ACCS = await api('get_accounts');
+  const sel=$('#accSel');
+  sel.innerHTML = ACCS.map(a=>`<option value="${esc(a.id)}" ${a.current?'selected':''}>${a.running?'🟢':'⚪'} ${esc(a.name)}</option>`).join('');
+  $('#btnAccDel').disabled = ($('#accSel').value==='main');
+  $('#btnStartAll').style.display = ACCS.length>1 ? '' : 'none';
+}
+function resetAccountView(){
+  logSeq=0; allLogs=[]; MODES=[]; GROUPS=[]; CHATS=[]; currentChat=null;
+  $('#miniLog').innerHTML=''; $('#logBox').innerHTML=''; $('#chatView').innerHTML=''; $('#chatTitle').textContent='בחר שיחה';
+  const active=document.querySelector('.nav button.active'); if(active) active.click();
+  pollStatus(); pollLogs();
+}
+$('#accSel').onchange=async e=>{ await api('set_account', e.target.value); await loadAccounts(); resetAccountView(); toast('עברת לחשבון: '+ACCS.find(a=>a.current).name); };
+$('#btnAccAdd').onclick=async()=>{
+  const name=await ask('שם לחשבון הוואטסאפ החדש (למשל: הטלפון של העבודה)'); if(!name) return;
+  const r=await api('add_account', name); if(!r.ok) return toast(r.error,false);
+  await loadAccounts(); resetAccountView();
+  document.querySelector('.nav button[data-page="dash"]').click();
+  toast('החשבון נוסף. לחץ "הפעל בוט" וסרוק את ה-QR עם הטלפון השני');
+};
+$('#btnAccRename').onclick=async()=>{ const a=ACCS.find(x=>x.current); const name=await ask('שם חדש לחשבון', a.name); if(!name) return; await api('rename_account', a.id, name); loadAccounts(); };
+$('#btnAccDel').onclick=async()=>{
+  const a=ACCS.find(x=>x.current); if(a.id==='main') return;
+  if(!confirm(`להסיר את החשבון "${a.name}" מהתוכנה? הבוט שלו ייעצר. הנתונים נשארים בתיקייה accounts.`)) return;
+  const r=await api('remove_account', a.id); if(!r.ok) return toast(r.error,false);
+  await loadAccounts(); resetAccountView(); toast('החשבון הוסר');
+};
+$('#btnStartAll').onclick=async()=>{ await api('start_all'); toast('מפעיל את כל החשבונות...'); setTimeout(loadAccounts,1500); };
+
+// ---------- personas ----------
+let PERSONAS=[], curPersona=null;
+async function loadPersonas(selectFile){
+  PERSONAS = await api('list_personas');
+  if(selectFile!==undefined) curPersona = selectFile;
+  $('#pList').innerHTML = PERSONAS.length ? PERSONAS.map(x=>`<div class="pcard ${x.file===curPersona?'sel':''}" data-pf="${esc(x.file)}">
+      <div class="row" style="gap:0"><span class="pe">${esc(x.emoji)}</span><div><b>${esc(x.name)}</b><div class="gsub">${esc(x.desc||'')}</div></div></div>
+      ${x.clean?'<span class="tag live">נקי</span>':''}</div>`).join('') : '<div class="empty">אין עדיין דמויות. לחץ "דמות חדשה"</div>';
+  const cur = PERSONAS.find(x=>x.file===curPersona);
+  if(cur){ $('#pName').value=cur.name; $('#pEditor').value=cur.content; }
+  $('#btnPDel').disabled = !cur;
+}
+$('#pList').onclick=e=>{ const c=e.target.closest('[data-pf]'); if(c){ curPersona=c.dataset.pf; loadPersonas(); } };
+$('#btnPNew').onclick=()=>{ curPersona=null; $('#pName').value=''; $('#pEditor').value="# אימוג'י: 🎭\n# תיאור: \n# כינויים: \n# נקי: כן\n\nאתה "; $('#pName').focus(); loadPersonas(); };
+$('#btnPSave').onclick=async()=>{
+  const r=await api('save_persona', curPersona, $('#pName').value, $('#pEditor').value);
+  if(!r.ok) return toast(r.error,false);
+  toast('הדמות נשמרה 🎭 היא כבר זמינה בתפריט המצבים'); MODES=[]; loadPersonas(r.file);
+};
+$('#btnPDel').onclick=async()=>{ if(!curPersona||!confirm('למחוק את הדמות?')) return; await api('delete_persona', curPersona); curPersona=null; $('#pName').value=''; $('#pEditor').value=''; MODES=[]; loadPersonas(); toast('הדמות נמחקה'); };
+
+// ---------- blacklist ----------
+async function loadBlacklist(){
+  const r=await bot('GET','/api/blacklist');
+  if(!r.ok){ $('#blList').innerHTML=`<div class="empty">${r.offline?'הבוט לא פועל. הפעל אותו כדי לנהל את הרשימה':esc(r.error)}</div>`; return; }
+  $('#blList').innerHTML = r.entries.length ? `<table><thead><tr><th>מי</th><th>מצב</th><th>נוסף ע״י</th><th></th></tr></thead><tbody>${r.entries.map(e=>`
+    <tr><td><b>${nm(e.name)}</b><div class="gsub ltr">${esc(e.key)}</div></td>
+    <td><select data-blmode="${esc(e.key)}" data-blname="${esc(e.name)}"><option value="tag_only" ${e.mode==='tag_only'?'selected':''}>🔕 רק כשמתייגים</option><option value="ignore" ${e.mode==='ignore'?'selected':''}>🚫 התעלמות מלאה</option></select></td>
+    <td>${esc(e.by||'')}</td><td><button class="btn sm" data-bldel="${esc(e.key)}">הסר</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">הרשימה ריקה</div>';
+}
+$('#btnBlRefresh').onclick=loadBlacklist;
+$('#blList').onclick=async e=>{ const k=e.target.dataset.bldel; if(!k) return; const r=await bot('POST','/api/blacklist/remove',{key:k}); toast(r.ok?'הוסר מהרשימה':'שגיאה',r.ok); loadBlacklist(); };
+$('#blList').onchange=async e=>{ const k=e.target.dataset.blmode; if(!k) return; const r=await bot('POST','/api/blacklist/set',{id:k,mode:e.target.value,name:e.target.dataset.blname}); toast(r.ok?'המצב עודכן':'שגיאה',r.ok); loadBlacklist(); };
+$('#btnBlAdd').onclick=async()=>{
+  const id=$('#blPhone').value.trim(); if(!id) return toast('צריך מספר טלפון',false);
+  const r=await bot('POST','/api/blacklist/set',{id,mode:$('#blMode').value,name:$('#blName').value.trim()||id});
+  toast(r.ok?'נוסף לרשימה השחורה':'שגיאה: '+(r.error||''),r.ok); if(r.ok){ $('#blPhone').value=''; $('#blName').value=''; loadBlacklist(); }
+};
+
+// ---------- boot ----------
+window.addEventListener('pywebviewready', () => {
+  loadAccounts(); setInterval(loadAccounts, 4000);
+  pollStatus(); pollLogs();
+  setInterval(pollStatus, 2000);
+  setInterval(pollLogs, 800);
+  setInterval(()=>{ if($('#page-groups').classList.contains('active') && document.activeElement?.tagName!=='SELECT') loadGroups(); }, 30000);
+});
+</script>
+</body>
+</html>

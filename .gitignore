@@ -1,0 +1,43 @@
+node_modules/
+auth_info/
+accounts/
+*_api_key.txt
+.env
+.env.*
+!.env.example
+# נתונים מקומיים של הבוט
+processed_messages.json
+persistent_memory.json
+chat_history.json
+members_directory.json
+members_gender.json
+members_profiles.local.json
+group_modes.json
+muted_groups.json
+blacklist.json
+reminders.json
+bot_settings.json
+bot_settings.json.bak
+bot_settings_schema.json
+private_sanitize_map.json
+pixie_manager_config.json
+# קבצים זמניים ומדיה
+*.mp4
+*.mp3
+*.ogg
+*.bak*
+yt-dlp.exe
+gifs/
+random_images/
+# דמויות פרטיות (רק הדוגמאות עולות)
+personas/*.txt
+!personas/_איך כותבים דמות.txt
+!personas/פיראט.txt
+!personas/ביבי.txt
+# בנייה של התוכנה
+manager/build/
+manager/dist/
+manager/*.spec
+manager/icon.ico
+*.exe
+__pycache__/
