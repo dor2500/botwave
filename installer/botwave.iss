@@ -61,9 +61,8 @@ procedure StopBotWave();
 var
   ResultCode: Integer;
 begin
-  { סוגרים את תוכנת הניהול ואת הבוטים שרצים מתוך תיקיית ההתקנה (בלי לגעת ב-node אחרים) }
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM "BotWave Manager.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  Exec('powershell.exe', '-NoProfile -Command "Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''' +
+  { סוגרים רק את תוכנת הניהול והבוטים שרצים מתוך תיקיית ההתקנה הזו - לא עותקים אחרים במחשב }
+  Exec('powershell.exe', '-NoProfile -Command "Get-Process -Name ''BotWave Manager'',''node'' -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''' +
     ExpandConstant('{app}') + '\*'' } | Stop-Process -Force"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
