@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pixie Manager - ממשק ניהול לבוט הוואטסאפ.
+"""BotWave Manager - ממשק ניהול לבוט הוואטסאפ.
 
 מפעיל/עוצר את index.js (חשבון אחד או כמה חשבונות במקביל), מציג QR, יומן חי,
 ניהול קבוצות, דמויות, רשימה שחורה, תזכורות ושליחת הודעות.
@@ -18,7 +18,7 @@ from collections import deque
 
 import webview
 
-APP_TITLE = "Pixie Manager - ניהול בוט הוואטסאפ"
+APP_TITLE = "BotWave Manager - ניהול בוט הוואטסאפ"
 MAIN_PORT = 3000
 EXTRA_PORT_BASE = 3100
 KEY_FILES = [
@@ -47,15 +47,20 @@ def app_dir():
 
 
 def config_path():
-    return os.path.join(app_dir(), "pixie_manager_config.json")
+    return os.path.join(app_dir(), "botwave_config.json")
+
+
+LEGACY_CONFIG = "pixie_manager_config.json"
 
 
 def load_config():
-    try:
-        with open(config_path(), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    for p in (config_path(), os.path.join(app_dir(), LEGACY_CONFIG)):  # תמיכה בקובץ ההגדרות מהגרסה הקודמת
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            continue
+    return {}
 
 
 def save_config(cfg):
@@ -603,7 +608,7 @@ def main():
         api.shutdown()
 
     window.events.closing += on_closing
-    if api._cfg.get("auto_start"):
+    if api._cfg.get("auto_start") or "--start" in sys.argv:
         threading.Thread(target=api.start_all, daemon=True).start()
     webview.start(debug=("--debug" in sys.argv))
 

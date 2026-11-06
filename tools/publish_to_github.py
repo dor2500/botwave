@@ -20,8 +20,8 @@ BOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INCLUDE_FILES = [
     "index.js", "knowledge_base.js", "politics_knowledge.js", "bot_dashboard.js", "announce_changes_once.js",
     "package.json", "package-lock.json", "start_bot.bat", "mistral_api_key.txt.example", "xai_api_key.txt.example",
-    "manager/pixie_manager.py", "manager/ui.html", "manager/make_icon.py", "manager/build.bat",
-    "tools/publish_to_github.py", "tools/build_installer.py", "installer/pixie.iss",
+    "manager/botwave_manager.py", "manager/ui.html", "manager/make_icon.py", "manager/build.bat",
+    "tools/publish_to_github.py", "tools/build_installer.py", "installer/botwave.iss",
     "personas/_איך כותבים דמות.txt", "personas/פיראט.txt", "personas/ביבי.txt",
 ]
 TEXT_EXT = {".js", ".py", ".html", ".md", ".bat", ".txt", ".json", ".example", ".iss"}
@@ -167,6 +167,7 @@ bot_settings.json.bak
 bot_settings_schema.json
 private_sanitize_map.json
 pixie_manager_config.json
+botwave_config.json
 # קבצים זמניים ומדיה
 *.mp4
 *.mp3

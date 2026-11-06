@@ -12,11 +12,11 @@ const { ISRAELI_POLITICS_KNOWLEDGE } = require('./politics_knowledge');
 const { getMemberPersonalityGuidance } = require('./group_members_profile');
 
 // ==========================================
-// הגדרות הניתנות לעריכה מ-Pixie Manager (bot_settings.json)
+// הגדרות הניתנות לעריכה מ-BotWave (bot_settings.json)
 // כל ערך כאן הוא ברירת מחדל; מה שנשמר בקובץ גובר עליו.
 // הגדרות שמסומנות live מתעדכנות מיד, השאר אחרי הפעלה מחדש.
 // ==========================================
-// כל חשבון וואטסאפ מקבל תיקיית נתונים משלו (Pixie Manager מעביר BOT_DATA_DIR). ברירת מחדל: תיקיית הבוט.
+// כל חשבון וואטסאפ מקבל תיקיית נתונים משלו (BotWave Manager מעביר BOT_DATA_DIR). ברירת מחדל: תיקיית הבוט.
 const DATA_DIR = process.env.BOT_DATA_DIR ? path.resolve(process.env.BOT_DATA_DIR) : __dirname;
 try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (e) {}
 const BOT_SETTINGS_FILE = path.join(DATA_DIR, 'bot_settings.json');
@@ -302,6 +302,13 @@ async function generateAIContent(params) {
 
 async function generateAIContentCore(params) {
     if (!params.config) params.config = {};
+    if (customBotName()) {
+        if (typeof params.config.systemInstruction === 'string' && !params.config.systemInstruction.includes('[שם הבוט]')) {
+            params.config.systemInstruction = toCustomBotName(params.config.systemInstruction) + `\n\n[שם הבוט]: קוראים לך "${customBotName()}". זה השם שלך.`;
+        }
+        if (typeof params.contents === 'string') params.contents = toCustomBotName(params.contents);
+        else if (Array.isArray(params.contents)) params.contents = params.contents.map(c => typeof c === 'string' ? toCustomBotName(c) : (c && typeof c.text === 'string' ? { ...c, text: toCustomBotName(c.text) } : c));
+    }
     {
         const askedAbout = ABOUT_QUESTION_RE.test(msgContext.getStore()?.text || '');
         const aboutBlock = askedAbout ? `[שאלו עליך - פרט על עצמך]: המשתמש שואל מי אתה / מה אתה עושה. פרט בצורה ברורה ומסודרת (רשימה קצרה) מה אתה יודע לעשות, בסגנון ובאישיות של המצב הנוכחי שלך. אל תמציא יכולות שלא מופיעות כאן:\n${live('PIXIE_ABOUT')}` : '';
@@ -1615,6 +1622,21 @@ const BL_IGNORE_OTHER = /(?:תתעלם|תתעלמי|להתעלם)\s+מ/;
 const BL_TAG_ONLY_OTHER = /(?:אל|לא|תפסיק|תפסיקי)\s+(?:ל)?(?:תתייג|תייג|לתייג|תענה|לענות)\s+(?:את|ל)/;
 const BL_REMOVE_OTHER = /(?:תחזור|תחזרי|אפשר)\s+(?:ל)?(?:תייג|לתייג|לענות)|(?:תפסיק|תפסיקי)\s+להתעלם\s+מ|תוריד(?:י)?\s+(?:את\s+)?\S*\s*מהרשימה/;
 const BL_LIST = /^[!\/]?רשימה\s*שחורה[\s?!.]*$/;
+// ===== שם הבוט (ניתן לשינוי מהגדרות, ברירת מחדל: פיקסי) =====
+setting('BOT_NAME', 'פיקסי', { group: 'אישיות ופרומפטים', label: 'שם הבוט', help: 'השם שהבוט עונה אליו ("פיקסי, מה קורה?") וקורא לעצמו. עדיף שם ייחודי - לא מילה נפוצה כמו "בוט"', live: true });
+function botNameSwap(text, from, to) {
+    if (!text || !from || !to || from === to) return text;
+    const esc = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(text).replace(new RegExp(`(^|[^\\u0590-\\u05FFa-zA-Z])([והשבלמכ]?)${esc}(?![\\u0590-\\u05FFa-zA-Z])`, 'gi'), (m, a, pre) => a + pre + to);
+}
+function customBotName() {
+    const n = String(live('BOT_NAME') || '').trim();
+    return n && n !== 'פיקסי' ? n : null;
+}
+function toCustomBotName(text) {
+    const cn = customBotName();
+    return cn ? botNameSwap(botNameSwap(text, 'פיקסי', cn), 'Pixie', cn) : text;
+}
 const PROFANITY_WORDS = ['כוס אמק', 'כוסאמק', 'כוס אמא', 'כוס עמק', 'כוסעמק', 'כוסית', 'זין', 'חרא', 'מניאק', 'סתום', 'סתמי', 'שרמוט', 'שרמוטה', 'זונה', 'מזדיין', 'מזדיינת', 'לזיין', 'יזיין', 'תזדיין', 'תזדייני', 'אמק', 'אחושרמוטה', 'מטומטם', 'מטומטמת', 'דביל', 'דבילה', 'אידיוט', 'אידיוטית', 'אהבל', 'טמבל', 'יא אפס', 'מפגר', 'מפגרת', 'שמוק', 'פאקינג', 'fuck', 'shit'];
 // התאמה של מילה שלמה בלבד (עם אות שימוש אופציונלית), כדי לא לתפוס "כוס מים", "אחראי", "תזונה" וכו'
 const PROFANITY_RE = new RegExp(`(?:^|[^\u0590-\u05FFa-z])[והשבלמכ]?(?:${PROFANITY_WORDS.join('|')})(?=$|[^\u0590-\u05FFa-z])`, 'i');
@@ -2505,7 +2527,7 @@ app.post('/send-message', express.json(), async (req, res) => {
 });
 
 // ==========================================
-// API ניהול מקומי (למנהל הבוט - Pixie Manager.exe)
+// API ניהול מקומי (למנהל הבוט - BotWave Manager.exe)
 // נגיש רק מהמחשב הזה (localhost)
 // ==========================================
 const BOT_STARTED_AT = Date.now();
@@ -2603,7 +2625,7 @@ app.post('/api/groups/mode', (req, res) => {
 app.post('/api/groups/mute', (req, res) => {
     const { jid, muted } = req.body || {};
     if (!jid) return res.status(400).json({ ok: false, error: 'missing jid' });
-    if (muted) mutedGroups[jid] = { by: 'מנהל (Pixie Manager)', at: new Date().toISOString() };
+    if (muted) mutedGroups[jid] = { by: 'מנהל (BotWave)', at: new Date().toISOString() };
     else delete mutedGroups[jid];
     saveMutedGroups();
     console.log(`${muted ? '🤐' : '🔊'} [מנהל] הקבוצה ${groupSubjectsCache[jid] || jid} ${muted ? 'הושתקה' : 'הופעלה'}`);
@@ -2678,10 +2700,10 @@ async function startWhatsApp() {
                 content = { ...content, mentions: content.mentions.filter(j => !blacklistLookup([j])) };
             }
             if (content && typeof content.text === 'string') {
-                content = { ...content, text: stripArabicFromText(content.text) };
+                content = { ...content, text: toCustomBotName(stripArabicFromText(content.text)) };
             }
             if (content && typeof content.caption === 'string') {
-                content = { ...content, caption: stripArabicFromText(content.caption) };
+                content = { ...content, caption: toCustomBotName(stripArabicFromText(content.caption)) };
             }
 
             // ביקשו תשובה בקול ("פיקסי תקליט...") - שולחים הודעה קולית במקום טקסט
@@ -2832,7 +2854,7 @@ async function startWhatsApp() {
 
         const isGroup = remoteJid.endsWith('@g.us');
 
-        // מתגים מ-Pixie Manager (מתעדכנים בזמן אמת)
+        // מתגים מ-BotWave (מתעדכנים בזמן אמת)
         if (live('BOT_PAUSED')) { saveProcessedId(msgId); return; }
         if (!isGroup && !live('PRIVATE_CHATS_ENABLED')) { saveProcessedId(msgId); return; }
         {
@@ -2886,6 +2908,7 @@ async function startWhatsApp() {
                      innerMsg.videoMessage?.caption || '';
 
         let trimmed = text.trim();
+        { const cn = customBotName(); if (cn) trimmed = botNameSwap(trimmed, cn, 'פיקסי'); }
         { const ctx = msgContext.getStore(); if (ctx) { ctx.text = trimmed; ctx.jid = remoteJid; } }
 
         let linkedVideoPath = null;

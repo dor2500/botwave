@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""בונה מתקין מסודר ל-Pixie: Pixie-Setup-<גרסה>.exe
+"""בונה מתקין מסודר ל-BotWave: BotWave-Setup-<גרסה>.exe
 
 מה נכנס למתקין:
   • קוד הבוט בגרסה הנקייה (בלי נתונים אישיים, נוצר ע"י publish_to_github.py)
-  • Pixie Manager.exe (נבנה כאן עם PyInstaller)
+  • BotWave Manager.exe (נבנה כאן עם PyInstaller)
   • Node.js מובנה (runtime\\node.exe) + node_modules - לא צריך להתקין כלום במחשב היעד
   • yt-dlp.exe אם קיים בתיקיית הבוט
 
@@ -17,7 +17,7 @@ import sys
 
 BOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.0.0"
-STAGE = os.path.join(os.environ.get("TEMP", os.path.expanduser("~")), "pixie_installer_stage")
+STAGE = os.path.join(os.environ.get("TEMP", os.path.expanduser("~")), "botwave_installer_stage")
 APP = os.path.join(STAGE, "app")
 OUT = os.path.join(BOT, "installer", "output")
 
@@ -44,15 +44,15 @@ def main():
     # 1. קוד נקי (עם בדיקת פרטיות - נכשל אם נשאר משהו אישי)
     run([sys.executable, os.path.join(BOT, "tools", "publish_to_github.py"), APP])
 
-    # 2. Pixie Manager.exe
+    # 2. BotWave Manager.exe
     mgr = os.path.join(APP, "manager")
     run([sys.executable, "-m", "pip", "install", "--quiet", "pywebview", "pyinstaller", "pillow"])
     run([sys.executable, "make_icon.py"], cwd=mgr)
     build = os.path.join(STAGE, "pyi")
-    run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed", "--name", "Pixie Manager",
+    run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed", "--name", "BotWave Manager",
          "--icon", os.path.join(mgr, "icon.ico"), "--add-data", os.path.join(mgr, "ui.html") + ";.", "--distpath", os.path.join(build, "dist"),
-         "--workpath", os.path.join(build, "work"), "--specpath", build, "pixie_manager.py"], cwd=mgr)
-    shutil.copyfile(os.path.join(build, "dist", "Pixie Manager.exe"), os.path.join(APP, "Pixie Manager.exe"))
+         "--workpath", os.path.join(build, "work"), "--specpath", build, "botwave_manager.py"], cwd=mgr)
+    shutil.copyfile(os.path.join(build, "dist", "BotWave Manager.exe"), os.path.join(APP, "BotWave Manager.exe"))
     icon = os.path.join(STAGE, "icon.ico")
     shutil.copyfile(os.path.join(mgr, "icon.ico"), icon)
     # קוד המקור של התוכנה והכלים לא צריכים להיות בהתקנה
@@ -82,8 +82,8 @@ def main():
     # 4. המתקין
     os.makedirs(OUT, exist_ok=True)
     run([iscc, "/Qp", f"/DSrcDir={APP}", f"/DOutDir={OUT}", f"/DIconFile={icon}", f"/DAppVer={VERSION}",
-         os.path.join(BOT, "installer", "pixie.iss")])
-    setup = os.path.join(OUT, f"Pixie-Setup-{VERSION}.exe")
+         os.path.join(BOT, "installer", "botwave.iss")])
+    setup = os.path.join(OUT, f"BotWave-Setup-{VERSION}.exe")
     print(f"\n✔ המתקין מוכן: {setup} ({os.path.getsize(setup) / 1024 / 1024:.0f} MB)")
 
 

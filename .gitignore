@@ -21,6 +21,7 @@ bot_settings.json.bak
 bot_settings_schema.json
 private_sanitize_map.json
 pixie_manager_config.json
+botwave_config.json
 # קבצים זמניים ומדיה
 *.mp4
 *.mp3

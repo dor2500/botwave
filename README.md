@@ -1,12 +1,14 @@
-# 🤖 Pixie – בוט וואטסאפ עם אישיות + תוכנת ניהול
+# 🌊 BotWave – בוט וואטסאפ עם אישיות + תוכנת ניהול
 
-בוט וואטסאפ בעברית (Node.js + [Baileys](https://github.com/WhiskeySockets/Baileys)) עם מצבי אישיות, דמויות מותאמות מקבצי טקסט, תזכורות, הגרלות, רשימה שחורה, ותמיכה בכמה חשבונות וואטסאפ במקביל. מגיע עם **Pixie Manager** – תוכנת Windows לניהול מלא של הבוט.
+בוט וואטסאפ בעברית (Node.js + [Baileys](https://github.com/WhiskeySockets/Baileys)) עם מצבי אישיות, דמויות מותאמות מקבצי טקסט, תזכורות, הגרלות, רשימה שחורה, ותמיכה בכמה חשבונות וואטסאפ במקביל. מגיע עם **BotWave Manager** – תוכנת Windows לניהול מלא של הבוט.
 
-A Hebrew WhatsApp bot with switchable personalities, custom personas from text files, reminders, blacklist and multi-account support, plus a Windows control panel (Pixie Manager).
+BotWave is a Hebrew WhatsApp bot with switchable personalities, custom personas from text files, reminders, blacklist and multi-account support, plus a Windows control panel (BotWave Manager).
 
 > ⚠️ כל השמות, מספרי הטלפון ומזהי הקבוצות בקוד הם **בדויים**. הנתונים האמיתיים (היסטוריית שיחות, חיבור וואטסאפ, מפתחות) נשמרים רק מקומית ולא נמצאים בריפו.
 
 ## ✨ יכולות
+
+**שם הבוט** – כברירת מחדל הבוט נקרא **פיקסי** ("פיקסי, מה קורה?"). אפשר לשנות לכל שם במסך "הגדרות הבוט" ← "שם הבוט" - הוא יענה לשם החדש ויקרא לעצמו כך, מיד ובלי הפעלה מחדש.
 
 **שיחה**
 - עונה על שאלות (טכנולוגיה, אקטואליה, ידע כללי) עם חיפוש ברשת, מבין תמונות, סטיקרים, סרטונים (כולל קישורי יוטיוב/טיקטוק/אינסטגרם) והודעות קוליות.
@@ -45,22 +47,22 @@ A Hebrew WhatsApp bot with switchable personalities, custom personas from text f
 
 **ניהול** – השתקה ("פיקסי שקט"), "תעיר את כולם", ברכה למצטרפים, השהיית הבוט.
 
-## 🖥️ Pixie Manager (תוכנת הניהול)
+## 🖥️ BotWave Manager (תוכנת הניהול)
 - הפעלה/עצירה עם הפעלה מחדש אוטומטית אם קורס, קוד QR לחיבור, יומן חי. הבוט מאזין רק במחשב המקומי (127.0.0.1) ולא חשוף לרשת.
 - **כמה חשבונות וואטסאפ במקביל** – כל חשבון עם תיקיית נתונים ופורט משלו (`accounts/<id>`).
 - ניהול קבוצות (מצב / השתקה), שליחת הודעות ותפוצה, היסטוריית שיחות, תזכורות.
 - עורך דמויות, רשימה שחורה, ועורך הגדרות מלא (פרומפטים, מודלים, זמנים, הרשאות) – בלי לגעת בקוד.
 
-בנייה: `manager\build.bat` (דורש Python 3.10+). נוצר `Pixie Manager.exe` בתיקיית הבוט.
+בנייה: `manager\build.bat` (דורש Python 3.10+). נוצר `BotWave Manager.exe` בתיקיית הבוט.
 
 ## 📦 התקנה מהירה (Windows)
-מורידים את `Pixie-Setup-<גרסה>.exe` מ-[Releases](../../releases) ומריצים. המתקין כולל הכל (גם Node.js), בלי הרשאות מנהל, עם קיצורי דרך והסרה מסודרת מ"הגדרות ← אפליקציות".
+מורידים את `BotWave-Setup-<גרסה>.exe` מ-[Releases](../../releases) ומריצים. המתקין כולל הכל (גם Node.js), בלי הרשאות מנהל, עם קיצורי דרך והסרה מסודרת מ"הגדרות ← אפליקציות".
 בונים מתקין בעצמכם: `python tools/build_installer.py 1.0.0` (דורש Python, Node.js ו-[Inno Setup 6](https://jrsoftware.org/isinfo.php)).
 
 ## 🚀 התקנה ידנית (מקוד המקור)
 1. Node.js 20+ ו-`npm install`
 2. מפתח API אחד לפחות: `xai_api_key.txt` (Grok), `mistral_api_key.txt`, `gemini_api_key.txt`, `groq_api_key.txt` או `openrouter_api_key.txt` (או משתני סביבה). אפשר גם להזין מתוך התוכנה.
-3. הפעלה: `Pixie Manager.exe` או `node index.js`, ואז לסרוק את ה-QR (וואטסאפ ← מכשירים מקושרים).
+3. הפעלה: `BotWave Manager.exe` או `node index.js`, ואז לסרוק את ה-QR (וואטסאפ ← מכשירים מקושרים).
 4. אופציונלי: `yt-dlp.exe` בתיקייה (הורדת סרטונים), `edge-tts` (הודעות קוליות), תיקיות `gifs/` ו-`random_images/`.
 
 התאמה אישית: מספרי הבעלים, קבוצות מיוחדות ופרופילים של חברים מוגדרים בראש `index.js`, ב-`members_profiles.local.json` (ראו `members_profiles.example.json`) ובמסך ההגדרות.

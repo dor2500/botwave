@@ -1,4 +1,4 @@
-﻿; Pixie - מתקין ל-Windows (Inno Setup 6)
+﻿; BotWave - מתקין ל-Windows (Inno Setup 6)
 ; נבנה ע"י tools\build_installer.py שמעביר את SrcDir, OutDir, IconFile ו-AppVer
 
 #ifndef AppVer
@@ -7,20 +7,20 @@
 
 [Setup]
 AppId={{DF63C103-F1E5-4D57-AE37-F0090E590E4C}
-AppName=Pixie
-AppVerName=Pixie {#AppVer}
+AppName=BotWave
+AppVerName=BotWave {#AppVer}
 AppVersion={#AppVer}
-AppPublisher=Pixie
+AppPublisher=BotWave
 AppComments=בוט וואטסאפ בעברית עם תוכנת ניהול
-DefaultDirName={localappdata}\Programs\Pixie
-DefaultGroupName=Pixie
+DefaultDirName={localappdata}\Programs\BotWave
+DefaultGroupName=BotWave
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir={#OutDir}
-OutputBaseFilename=Pixie-Setup-{#AppVer}
+OutputBaseFilename=BotWave-Setup-{#AppVer}
 SetupIconFile={#IconFile}
-UninstallDisplayIcon={app}\Pixie Manager.exe
-UninstallDisplayName=Pixie - בוט וואטסאפ
+UninstallDisplayIcon={app}\BotWave Manager.exe
+UninstallDisplayName=BotWave - בוט וואטסאפ
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -33,7 +33,7 @@ ShowLanguageDialog=no
 Name: "hebrew"; MessagesFile: "compiler:Languages\Hebrew.isl"
 
 [Messages]
-hebrew.WelcomeLabel2=האשף יתקין את Pixie במחשב שלך:%n%n• הבוט לוואטסאפ (כולל Node.js מובנה - לא צריך להתקין שום דבר נוסף)%n• Pixie Manager - תוכנת הניהול%n%nאחרי ההתקנה פותחים את Pixie Manager, לוחצים "הפעל בוט" וסורקים את קוד ה-QR בוואטסאפ.
+hebrew.WelcomeLabel2=האשף יתקין את BotWave במחשב שלך:%n%n• הבוט לוואטסאפ (כולל Node.js מובנה - לא צריך להתקין שום דבר נוסף)%n• BotWave Manager - תוכנת הניהול%n%nאחרי ההתקנה פותחים את BotWave Manager, לוחצים "הפעל בוט" וסורקים את קוד ה-QR בוואטסאפ.
 
 [Tasks]
 Name: "desktopicon"; Description: "יצירת קיצור דרך בשולחן העבודה"; GroupDescription: "קיצורי דרך:"
@@ -49,20 +49,20 @@ Source: "{#SrcDir}\*"; DestDir: "{app}"; Excludes: "personas\*"; Flags: recurses
 Source: "{#SrcDir}\personas\*"; DestDir: "{app}\personas"; Flags: onlyifdoesntexist recursesubdirs
 
 [Icons]
-Name: "{autoprograms}\Pixie Manager"; Filename: "{app}\Pixie Manager.exe"; WorkingDir: "{app}"
-Name: "{autoprograms}\הסרת Pixie"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Pixie Manager"; Filename: "{app}\Pixie Manager.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autoprograms}\BotWave Manager"; Filename: "{app}\BotWave Manager.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\הסרת BotWave"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\BotWave Manager"; Filename: "{app}\BotWave Manager.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Pixie Manager.exe"; Description: "הפעלת Pixie Manager"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\BotWave Manager.exe"; Description: "הפעלת BotWave Manager"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
 
 [Code]
-procedure StopPixie();
+procedure StopBotWave();
 var
   ResultCode: Integer;
 begin
   { סוגרים את תוכנת הניהול ואת הבוטים שרצים מתוך תיקיית ההתקנה (בלי לגעת ב-node אחרים) }
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM "Pixie Manager.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM "BotWave Manager.exe"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Exec('powershell.exe', '-NoProfile -Command "Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -like ''' +
     ExpandConstant('{app}') + '\*'' } | Stop-Process -Force"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
@@ -70,14 +70,14 @@ end;
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   if DirExists(ExpandConstant('{app}')) then
-    StopPixie();
+    StopBotWave();
   Result := '';
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
-    StopPixie();
+    StopBotWave();
   if CurUninstallStep = usPostUninstall then
   begin
     if DirExists(ExpandConstant('{app}')) then
