@@ -282,7 +282,9 @@ function sanitizeAIResponse(res) {
 }
 
 async function generateAIContent(params) {
+    const startedAt = Date.now();
     const res = await generateAIContentCore(params);
+    if (Date.now() - startedAt > 8000) return res; // ספק איטי - לא מוסיפים עוד סבב
     try {
         const ctx = msgContext.getStore();
         const text = res?.text;
@@ -518,10 +520,28 @@ const OLLAMA_ENABLED = setting('OLLAMA_ENABLED', process.env.OLLAMA_DISABLED !==
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://localhost:11434';
 const OLLAMA_MODEL = setting('OLLAMA_MODEL', process.env.OLLAMA_MODEL || 'gemma2:latest', { group: 'מודלים של בינה מלאכותית', label: 'מודל Ollama' });
 // gemma2 מוגבל ל-8K טוקנים של הקשר, ועברית צורכת הרבה טוקנים
-const OLLAMA_MAX_SYSTEM_CHARS = 5000;
-const OLLAMA_MAX_USER_CHARS = 3000;
+const OLLAMA_MAX_SYSTEM_CHARS = 2800; // פרומפט קצר = המודל המקומי קורא מהר יותר
+const OLLAMA_MAX_USER_CHARS = 2200;
 
+// Ollama מעבד בקשה אחת בכל פעם. בלי תור, כמה קבוצות במקביל יוצרות פקק ותשובות מגיעות אחרי דקות.
+let ollamaQueue = Promise.resolve();
+let ollamaPending = 0;
+const OLLAMA_MAX_PENDING = 3;
+const OLLAMA_MAX_WAIT_MS = 75000;
 async function ollamaGenerate(params) {
+    if (ollamaPending >= OLLAMA_MAX_PENDING) throw new Error('Ollama עמוס - יותר מדי הודעות ממתינות');
+    ollamaPending++;
+    const enqueuedAt = Date.now();
+    const job = ollamaQueue.then(() => {
+        const waited = Date.now() - enqueuedAt;
+        if (waited > OLLAMA_MAX_WAIT_MS) throw new Error(`Ollama: ההודעה חיכתה ${Math.round(waited / 1000)} שניות בתור - מדלג`);
+        return ollamaGenerateNow(params);
+    });
+    ollamaQueue = job.catch(() => {});
+    try { return await job; } finally { ollamaPending--; }
+}
+
+async function ollamaGenerateNow(params) {
     const { texts, images, audio, hasVideo, sysText } = splitGeminiContents(params);
     if (audio && texts.length <= 1 && images.length === 0 && !hasVideo) {
         throw new Error('המודל המקומי לא יודע לתמלל הקלטות');
@@ -543,7 +563,7 @@ async function ollamaGenerate(params) {
             messages,
             stream: false,
             keep_alive: '60m', // המודל נשאר טעון בזיכרון - בלי זמן טעינה בכל הודעה
-            options: { temperature: params.config?.temperature ?? 0.7, num_ctx: 8192, num_predict: 600 }
+            options: { temperature: params.config?.temperature ?? 0.7, num_ctx: 8192, num_predict: 320 }
         }),
         signal: AbortSignal.timeout(120000)
     });
@@ -809,6 +829,8 @@ async function pollinationsGenerate(params) {
                 return { text: replyText };
             }
         } catch (e) {
+            // timeout או שגיאת רשת: לא מבזבזים 10 שניות בכל תשובה - מדלגים על Pollinations ל-5 דקות
+            if (/timeout|aborted|fetch failed|ECONN/i.test(String(e?.message || e))) pollinationsBlockedUntil = Math.max(pollinationsBlockedUntil, Date.now() + 5 * 60e3);
             lastErr = e;
         }
     }
