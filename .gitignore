@@ -39,5 +39,6 @@ manager/build/
 manager/dist/
 manager/*.spec
 manager/icon.ico
+installer/output/
 *.exe
 __pycache__/

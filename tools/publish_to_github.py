@@ -21,10 +21,10 @@ INCLUDE_FILES = [
     "index.js", "knowledge_base.js", "politics_knowledge.js", "bot_dashboard.js", "announce_changes_once.js",
     "package.json", "package-lock.json", "start_bot.bat", "mistral_api_key.txt.example", "xai_api_key.txt.example",
     "manager/pixie_manager.py", "manager/ui.html", "manager/make_icon.py", "manager/build.bat",
-    "tools/publish_to_github.py",
+    "tools/publish_to_github.py", "tools/build_installer.py", "installer/pixie.iss",
     "personas/_איך כותבים דמות.txt", "personas/פיראט.txt", "personas/ביבי.txt",
 ]
-TEXT_EXT = {".js", ".py", ".html", ".md", ".bat", ".txt", ".json", ".example"}
+TEXT_EXT = {".js", ".py", ".html", ".md", ".bat", ".txt", ".json", ".example", ".iss"}
 HEB = "֐-׿"
 
 
@@ -185,6 +185,7 @@ manager/build/
 manager/dist/
 manager/*.spec
 manager/icon.ico
+installer/output/
 *.exe
 __pycache__/
 """

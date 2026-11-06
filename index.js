@@ -4588,7 +4588,8 @@ app.post('/api/personas/reload', (req, res) => { loadCustomPersonas(); res.json(
 
 app.get('/api/settings', (req, res) => res.json({ ok: true, schema: SETTINGS_SCHEMA, values: botSettings }));
 
-server.listen(PORT, () => {
+// מאזין רק במחשב הזה (127.0.0.1) - לא חשוף לרשת ולא מקפיץ את חומת האש של Windows
+server.listen(PORT, '127.0.0.1', () => {
     console.log(`🌐 השרת רץ בכתובת http://localhost:${PORT}`);
     startWhatsApp();
 });

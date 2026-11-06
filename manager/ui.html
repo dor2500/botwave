@@ -121,6 +121,14 @@ tr:hover td{background:#131e35}
     <!-- DASHBOARD -->
     <section class="page active" id="page-dash">
       <h1>לוח בקרה</h1><p class="sub">הפעלה, עצירה ומצב החיבור של הבוט</p>
+      <div class="card" id="setupCard" style="display:none;border-color:var(--amber);margin-bottom:14px">
+        <h3 style="margin-top:0">👋 ברוכים הבאים לפיקסי! שני צעדים קטנים לפני שמתחילים</h3>
+        <ol style="margin:0 0 12px;padding-right:20px;line-height:1.9">
+          <li>מומלץ להזין <b>מפתח API</b> (xAI Grok, Gemini, Mistral, Groq או OpenRouter) לתשובות חכמות ומהירות. בלי מפתח הבוט משתמש בשירותים חינמיים ומוגבלים.</li>
+          <li>לוחצים <b>"הפעל בוט"</b> וסורקים את קוד ה-QR בוואטסאפ: הגדרות ← מכשירים מקושרים ← קישור מכשיר.</li>
+        </ol>
+        <div class="row"><button class="btn green" id="btnSetupKeys">🔑 להזנת מפתח API</button><button class="btn" id="btnSetupHide">הבנתי, להסתיר</button></div>
+      </div>
       <div class="grid g4" style="margin-bottom:14px">
         <div class="card stat"><div class="k">תהליך</div><div class="v" id="stProc">—</div></div>
         <div class="card stat"><div class="k">וואטסאפ</div><div class="v" id="stConn">—</div></div>
@@ -746,7 +754,11 @@ $('#btnBlAdd').onclick=async()=>{
 };
 
 // ---------- boot ----------
+async function checkSetup(){ try{ const keys=await api('get_keys'); const st=await api('get_state'); $('#setupCard').style.display = (keys.some(k=>k.set) || st.setupDismissed) ? 'none' : ''; }catch(e){} }
+$('#btnSetupHide').onclick=async()=>{ await api('dismiss_setup'); $('#setupCard').style.display='none'; };
+$('#btnSetupKeys').onclick=()=>document.querySelector('.nav button[data-page="settings"]').click();
 window.addEventListener('pywebviewready', () => {
+  checkSetup(); setInterval(checkSetup, 10000);
   loadAccounts(); setInterval(loadAccounts, 4000);
   pollStatus(); pollLogs();
   setInterval(pollStatus, 2000);

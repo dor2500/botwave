@@ -177,7 +177,7 @@ class BotProcess:
             env.pop("BOT_DATA_DIR", None)
         try:
             self.proc = subprocess.Popen(
-                ["node", "index.js"], cwd=self.bot_dir, env=env,
+                [self._node_exe(), "index.js"], cwd=self.bot_dir, env=env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                 creationflags=NO_WINDOW,
             )
@@ -189,6 +189,11 @@ class BotProcess:
         self.log(f"▶️ הבוט הופעל (PID {self.proc.pid}, פורט {self.port})", "sys")
         threading.Thread(target=self._reader, args=(self.proc,), daemon=True).start()
         return True
+
+    def _node_exe(self):
+        # בהתקנה מסודרת Node.js מגיע בתוך התיקייה runtime, אחרת משתמשים ב-node מה-PATH
+        bundled = os.path.join(self.bot_dir, "runtime", "node.exe")
+        return bundled if os.path.isfile(bundled) else "node"
 
     def stop(self):
         with self.lock:
@@ -372,7 +377,13 @@ class Api:
             "port": self._bot.port,
             "autoStart": self._cfg.get("auto_start", False),
             "multi": len(self._bots) > 1,
+            "setupDismissed": bool(self._cfg.get("setup_dismissed")),
         }
+
+    def dismiss_setup(self):
+        self._cfg["setup_dismissed"] = True
+        save_config(self._cfg)
+        return {"ok": True}
 
     def set_auto_start(self, value):
         self._cfg["auto_start"] = bool(value)
@@ -408,8 +419,12 @@ class Api:
                         val = f.read().strip()
                 except Exception:
                     pass
+            env_name = fname.replace("_api_key.txt", "").upper() + "_API_KEY"
+            from_env = bool(os.environ.get(env_name)) and not val
             masked = (val[:4] + "…" + val[-4:]) if len(val) > 10 else ("•••" if val else "")
-            res.append({"file": fname, "label": label, "set": bool(val), "masked": masked})
+            if from_env:
+                masked = f"ממשתנה סביבה {env_name}"
+            res.append({"file": fname, "label": label, "set": bool(val) or from_env, "masked": masked})
         return res
 
     def set_key(self, fname, value):
@@ -550,7 +565,7 @@ class Api:
         return {"ok": True}
 
     def open_web(self):
-        os.startfile(f"http://localhost:{self._bot.port}")
+        os.startfile(f"http://127.0.0.1:{self._bot.port}")
         return {"ok": True}
 
     def choose_bot_dir(self):
