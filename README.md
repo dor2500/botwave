@@ -71,3 +71,7 @@ BotWave is a Hebrew WhatsApp bot with switchable personalities, custom personas 
 `tools/publish_to_github.py` יוצר את הגרסה הציבורית: מחליף שמות, מספרים ומזהים בבדויים (לפי מיפוי מקומי שלא עולה), משאיר בחוץ נתונים ומפתחות, ובודק שלא נשאר שום דבר פרטי לפני ההעלאה.
 
 > השימוש בבוטים לא רשמיים בוואטסאפ עלול להפר את תנאי השימוש של וואטסאפ. השתמשו באחריות ובקבוצות שבהן כולם יודעים שזה בוט.
+
+## תנאי שימוש ופרטיות | Terms and Privacy
+
+[תנאי שימוש | Terms of Use](TERMS.md) · [מדיניות פרטיות | Privacy Policy](PRIVACY.md)
